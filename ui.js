@@ -4,6 +4,7 @@ const UI = (() => {
   const paths = {
     cards: '<path d="M6 17 3 16a2 2 0 0 1-1-2L6 3a2 2 0 0 1 2-1l6 2"/><rect x="9" y="6" width="12" height="16" rx="2.4" transform="rotate(8 15 14)"/><path d="m15 11-2 3 2 3 2-3Z"/>',
     help: '<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.7 2.5c-1.3.8-1.7 1-1.7 2M12 17v.1"/>',
+    info: '<circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.1"/>',
     sound: '<path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/>',
     mute: '<path d="M3 9h4l5-5v16l-5-5H3zM16 10l5 5m-5 0 5-5"/>',
     add: '<path d="M12 4v16M4 12h16"/>',
@@ -57,6 +58,7 @@ const UI = (() => {
       <nav aria-label="Päävalikko">
         ${state ? '' : `<button class="pill" data-action="decks" aria-label="Korttipakat">${icon('cards')}<span>Korttipakat</span></button>`}
         <button class="pill" data-action="help" aria-label="Peliohjeet">${icon('help')}<span>Peliohjeet</span></button>
+        <button class="pill" data-action="info" aria-label="Tietoa Pokasta">${icon('info')}<span>Tietoa</span></button>
         ${iconButton('sound', sound ? 'sound' : 'mute', sound ? 'Mykistä äänet' : 'Äänet päälle', 'pill')}
         ${state ? `<button class="pill leave" data-action="leave" aria-label="Poistu pelistä">${icon('exit')}<span>Poistu</span></button>` : ''}
       </nav>`;
@@ -205,5 +207,30 @@ const UI = (() => {
     <li><b>Äänestä.</b> Vastaukset sekoitetaan ja nimet piilotetaan. Äänestä suosikkiasi. Omaa korttia ei voi äänestää.</li>
     <li><b>Pokkaa pisteet.</b> Eniten ääniä saanut saa pisteen. Tasatilanteessa kaikki kärjessä saavat pisteen. Eniten pisteitä kerännyt voittaa pelin.</li>
     </ol><p class="hint">Voit tehdä omat kysymykset ja vastaukset kohdassa <b>Korttipakat</b>. Botit valitsevat korttinsa ja äänensä sattumalta.</p>`;
-  return { icon, esc, iconButton, avatar, header, home, footer, deckLabel, lobby, table, playerRows, rules };
+  const info = `<p class="hint">Pokka on suomenkielinen korttipeli, joka toimii suoraan selaimessa ilman asennusta. Tässä peliohje ja kuvaus siitä, mistä palvelu koostuu ja mihin osia tarvitaan.</p>
+    <h3>Näin pelaat</h3>
+    ${rules}
+    <h3>Korttipakat ja tallennus</h3>
+    <ul class="info-list">
+      <li><b>Peruspakka</b> tulee pelin mukana. Valitse se heti tai tee oma pakka kohdassa <b>Korttipakat → Uusi pakka</b>.</li>
+      <li><b>Omat pakat</b> tallentuvat omaan selaimeen (<code>localStorage</code>). Voit myös ladata ja tuoda pakkoja JSON-tiedostoina. Selaintallennus on sidottu laitteeseen ja sivuosoitteeseen.</li>
+      <li><b>Yhteispakat</b> ovat kaikkien pelaajien käytettävissä milloin vain, ilman kirjautumista. Uuden pakan voi julkaista muokkausnäkymästä painamalla <b>Julkaise kaikille</b>, ja muut voivat tuoda sen omaan selaimeen. Pakat tallentuvat Firestore-kokoelmaan <code>sharedDecks</code>; niitä voi vain lisätä, ei muokata tai poistaa.</li>
+      <li><b>Pilvipakat</b> ovat yksityinen kirjautumisvaihtoehto: Google-tilillä tallennetut kopiot kokoelmassa <code>pokkaUsers/{uid}/decks</code> näkyvät vain sinulle. Pelaamiseen, yhteispakkoihin tai selaintallennukseen ei tarvita tiliä.</li>
+    </ul>
+    <h3>Mistä palvelu koostuu</h3>
+    <dl class="stack">
+      <div><dt>GitHub Pages</dt><dd>Julkaisee staattisen selainsivun osoitteessa <code>https://pantsukka.github.io/</code>. Pelin jakamiseen ei tarvita omaa palvelinta.</dd></div>
+      <div><dt>PeerJS Cloud + WebRTC (P2P)</dt><dd>Huoneen luonut selain varaa viisimerkkisen huonekoodin PeerJS Cloudin signaloinnista. Kortit, yksityiset kädet, äänet ja pisteet kulkevat suoraan selainten välillä WebRTC:llä — ilman 60 minuutin aikarajaa. Vetäjän välilehti pysyy auki pelin ajan; yhteyskatkon jälkeen oma paikka ja käsi palautuvat 45 sekunnin sisällä.</dd></div>
+      <div><dt>Firebase Authentication (Google)</dt><dd>Tarvitaan vain yksityisiin Pilvipakkoihin. Sallittu verkkotunnus on <code>pantsukka.github.io</code>. Kirjautuminen on täysin valinnaista.</dd></div>
+      <div><dt>Cloud Firestore</dt><dd>Tallentaa yhteispakat ja yksityiset pilvipakat. Käyttöoikeudet määrittää <code>firestore.rules</code>: yhteispakat ovat julkisesti luettavissa ja lisättävissä, yksityiset kopiot vain tilin omistajalle.</dd></div>
+      <div><dt>Julkiset Firebase-asetukset</dt><dd><code>firebase-config.js</code> sisältää vain selaimen julkisen Web SDK -konfiguraation (projekti <code>ilonankorttipeli</code>). Salaisia avaimia tai service account -tiedostoja ei ole sivustolla.</dd></div>
+      <div><dt>Erillinen pelipalvelin (varasuunnitelma)</dt><dd>Paikallinen Node.js + WebSocket -palvelin tai Edgegap. Valitse alakulmasta <b>Erillinen pelipalvelin</b>, jos suora P2P-yhteys ei synny esimerkiksi rajoittavassa yritys- tai hotelliverkossa. Edgegapin ilmaisversiossa on 60 minuutin kestoraja.</dd></div>
+    </dl>
+    <h3>Hyvää tietää</h3>
+    <ul class="info-list">
+      <li>Suora P2P-yhteys ei onnistu kaikissa verkoissa; tarvittaessa vaihda varapalvelimeen.</li>
+      <li>Yhteispakat ovat kaikkien nähtävissä ja lisättävissä — älä julkaise niissä yksityisiä tietoja.</li>
+      <li>Pidä tärkeimmistä omista pakoistasi JSON-kopio, jos vaihdat laitetta tai sivuosoitetta.</li>
+    </ul>`;
+  return { icon, esc, iconButton, avatar, header, home, footer, deckLabel, lobby, table, playerRows, rules, info };
 })();

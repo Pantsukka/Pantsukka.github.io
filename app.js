@@ -242,6 +242,7 @@
         top.innerHTML = UI.header(state, sound);
         break;
       case 'help': show('Näin pelaat', UI.rules, 'help'); break;
+      case 'info': show('Tietoa Pokasta', UI.info, 'info'); break;
       case 'decks': library.list(); break;
       case 'server': serverSettings(); break;
       case 'close': close(); break;

@@ -429,7 +429,16 @@ dialog {
 dialog::backdrop { background: #1b172195; }
 @keyframes appear { from { opacity: 0; transform: translateY(8px) scale(.98); } }
 dialog.editor, dialog.library { width: min(92vw, 650px); }
+dialog.info { width: min(92vw, 700px); }
 dialog.ask { width: min(92vw, 475px); }
+.info > h3 { font-size: 1.35rem; margin-top: 26px; }
+.info code { background: #f1ecff; padding: 1px 5px; border-radius: 6px; font-size: .88em; word-break: break-word; }
+.info-list { padding-left: 22px; line-height: 1.5; }
+.info-list li { margin-bottom: 10px; }
+.info .stack { display: grid; gap: 12px; margin: 14px 0; }
+.info .stack div { border-left: 4px solid var(--purple); padding-left: 13px; }
+.info .stack dt { font-weight: 850; }
+.info .stack dd { margin: 4px 0 0; line-height: 1.45; }
 .modal-head, .pack-actions, .form-actions, .pack-buttons, .pack-info {
   display: flex;
   align-items: center;
@@ -488,7 +497,7 @@ dialog .control { min-height: 48px; padding: 11px 13px; font-size: 1rem; }
 .pack-buttons .secondary { margin-left: auto; min-height: 38px; border-radius: 10px; }
 #edit-pack label { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 #edit-pack textarea { line-height: 1.55; font-weight: 500; }
-#edit-pack .form-actions { margin-top: 0; }
+#edit-pack .form-actions { margin-top: 0; flex-wrap: wrap; }
 #toast, #reconnect {
   position: fixed;
   left: 50%;
@@ -622,7 +631,7 @@ dialog .control { min-height: 48px; padding: 11px 13px; font-size: 1rem; }
   dialog .primary, dialog .secondary { padding: 0 12px; font-size: .94rem; gap: 6px; }
   .pack-actions, .form-actions { gap: 10px; }
   .pack-actions { flex-wrap: wrap; }
-  .pack-actions [data-action="lib-cloud"] { flex-basis: 100%; }
+  .pack-actions [data-action="lib-cloud"], .pack-actions [data-action="lib-shared"] { flex-basis: 100%; }
   .players li { gap: 5px; font-size: .92rem; }
   .player-name small { font-size: .74rem; }
 }
